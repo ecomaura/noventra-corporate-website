@@ -144,3 +144,67 @@ p{color:var(--muted)}
 }
 @media (max-width:560px){.g4,.g3,.g2{grid-template-columns:1fr}.g4.ind-g{grid-template-columns:repeat(2,1fr)}.foot-grid{grid-template-columns:1fr}.btn{width:100%;justify-content:center}.btns .btn{flex:1 1 100%}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* ===== Motion (v1.1.0) – only active when JS adds .js; disabled for reduced motion ===== */
+@media (prefers-reduced-motion:no-preference){
+ :root{--ease:cubic-bezier(.22,.8,.24,1)}
+ .js body{animation:pgin .6s var(--ease) both}
+ @keyframes pgin{from{opacity:0}to{opacity:1}}
+ /* header */
+ .site-header{transition:box-shadow .3s,background .3s}.site-header.scrolled{box-shadow:0 6px 24px rgba(15,42,122,.1)}
+ .hdr{transition:min-height .3s var(--ease)}.site-header.scrolled .hdr{min-height:62px}
+ .logo img{transition:transform .3s var(--ease)}.logo:hover img{transform:scale(1.03)}
+ .nav a.l{position:relative;border-bottom:0}
+ .nav a.l::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .35s var(--ease)}
+ .nav a.l:hover::after,.nav a.active::after{transform:scaleX(1)}
+ .sub{display:block;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .25s,transform .3s var(--ease),visibility .25s}
+ .has-sub:hover .sub,.has-sub:focus-within .sub{opacity:1;visibility:visible;transform:none}
+ /* hero entrance: one orchestrated sequence */
+ .js .hero-copy>*{opacity:0;transform:translateY(26px);animation:rise .9s var(--ease) forwards}
+ .js .hero-copy>:nth-child(1){animation-delay:.1s}.js .hero-copy>:nth-child(2){animation-delay:.22s}
+ .js .hero-copy>:nth-child(3){animation-delay:.36s}.js .hero-copy>:nth-child(4){animation-delay:.5s}
+ @keyframes rise{to{opacity:1;transform:none}}
+ .js .hero-vis .ph{animation:wipe 1.2s var(--ease) .15s both}
+ @keyframes wipe{from{clip-path:polygon(60% 0,100% 0,100% 100%,46% 100%);opacity:0}to{clip-path:polygon(14% 0,100% 0,100% 100%,0 100%);opacity:1}}
+ .js .float-card{animation:pop .9s var(--ease) .9s both,bob 6s ease-in-out 2s infinite}
+ @keyframes pop{from{opacity:0;transform:translateY(24px) scale(.94)}to{opacity:1;transform:none}}
+ @keyframes bob{50%{transform:translateY(-8px)}}
+ .js .float-card li{opacity:0;animation:rise .6s var(--ease) forwards}
+ .js .float-card li:nth-child(1){animation-delay:1.2s}.js .float-card li:nth-child(2){animation-delay:1.32s}
+ .js .float-card li:nth-child(3){animation-delay:1.44s}.js .float-card li:nth-child(4){animation-delay:1.56s}
+ .page-hero .container>*{animation:rise .8s var(--ease) both}
+ .page-hero .container>:nth-child(2){animation-delay:.08s}.page-hero .container>:nth-child(3){animation-delay:.16s}.page-hero .container>:nth-child(4){animation-delay:.24s}
+ /* scroll reveal */
+ .js [data-rv]{opacity:0;transform:translateY(34px);transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:var(--d,0s)}
+ .js [data-rv=left]{transform:translateX(-40px)}.js [data-rv=right]{transform:translateX(40px)}.js [data-rv=zoom]{transform:scale(.94)}
+ .js [data-rv].in{opacity:1;transform:none}
+ /* headings: gold rule draws in */
+ .eyebrow::before{transform:scaleX(0);transform-origin:left;transition:transform .8s var(--ease) .2s}
+ .eyebrow.in::before,.hero-copy .eyebrow::before,.page-hero .eyebrow::before{transform:scaleX(1)}
+ /* cards & buttons */
+ .card{transition:transform .35s var(--ease),box-shadow .35s,border-color .35s}
+ .card:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(15,42,122,.14)}
+ .card h3 .ic{transition:transform .4s var(--ease),color .3s}.card:hover h3 .ic{transform:scale(1.15) rotate(-6deg);color:var(--gold)}
+ .card .more .ic,.btn .ic{transition:transform .3s var(--ease)}.card:hover .more .ic,.btn:hover .ic{transform:translateX(5px)}
+ .card.ind:hover h3 .ic{transform:translateY(-3px) scale(1.15)}
+ .btn{position:relative;overflow:hidden;isolation:isolate}
+ .btn:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(15,42,122,.22)}.btn:active{transform:translateY(0)}
+ .btn::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s var(--ease)}
+ .btn:hover::after{transform:translateX(120%)}
+ /* placeholders: soft shimmer */
+ .ph{background-size:220% 100%;background-image:linear-gradient(110deg,#dfe6f6 30%,#eef2fb 50%,#dfe6f6 70%);animation:shimmer 3.4s linear infinite}
+ @keyframes shimmer{to{background-position:-220% 0}}
+ /* steps: top bar grows, badge pulses once visible */
+ .step{transition:transform .35s var(--ease),box-shadow .35s}.step:hover{transform:translateY(-6px);box-shadow:var(--sh)}
+ .step.in::before{animation:badge .8s var(--ease) .3s both}
+ @keyframes badge{from{transform:scale(.3);opacity:0}60%{transform:scale(1.15)}to{transform:none;opacity:1}}
+ /* stats & cta */
+ .stat .ic{transition:transform .4s var(--ease)}.stat:hover .ic{transform:scale(1.15) rotate(-5deg)}
+ .cta{background-size:200% 200%;animation:flow 12s ease-in-out infinite}
+ @keyframes flow{50%{background-position:100% 50%}}
+ .wa-float{animation:wapop .7s var(--ease) 1.2s both}.wa-float::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--wa);z-index:-1;animation:ring 2.8s ease-out 2.4s infinite}
+ @keyframes wapop{from{transform:scale(0)}to{transform:none}}
+ @keyframes ring{from{transform:scale(1);opacity:.55}to{transform:scale(1.7);opacity:0}}
+ .wa-float:hover{transform:scale(1.08)}
+ .nav.open{animation:rise .35s var(--ease)}
+}

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Generates the static pages. Run: python3 build.py  (bump VERSION to bust caches)."""
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 V = f"?v={VERSION}"
 EMAIL = "info@noventracorporate.co.in"
 
@@ -143,7 +143,7 @@ def footer():
 
 def page(fname, title, desc, active, body):
     html = f'''<!DOCTYPE html>
-<html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en-IN"><head><script>document.documentElement.className+=' js'</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title} | Noventra Corporate Services</title><meta name="description" content="{desc}">
 <link rel="icon" href="assets/img/favicon.svg{V}" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
