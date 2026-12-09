@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "currency": "INR",
+  "price_visible": false,
+  "products": [
+    {
+      "id": "HRS-001",
+      "slug": "product-hrs-001",
+      "title": "Employee Joining Kit",
+      "category": "HR Operations",
+      "description": "Joining forms, checklists and letters to onboard every new hire consistently.",
+      "format": "Editable Word / Excel",
+      "price": null,
+      "status": "enquiry",
+      "delivery": {
+        "mode": "enquiry",
+        "file_ref": null
+      }
+    },
+    {
+      "id": "HRS-002",
+      "slug": "product-hrs-002",
+      "title": "Leave & Attendance Pack",
+      "category": "HR Operations",
+      "description": "Leave policy format, trackers and monthly attendance review sheets.",
+      "format": "Editable Word / Excel",
+      "price": null,
+      "status": "enquiry",
+      "delivery": {
+        "mode": "enquiry",
+        "file_ref": null
+      }
+    },
+    {
+      "id": "HRS-003",
+      "slug": "product-hrs-003",
+      "title": "Recruitment Tracker",
+      "category": "Recruitment",
+      "description": "Requisition-to-offer tracker with status, source and cost fields.",
+      "format": "Editable Excel",
+      "price": null,
+      "status": "enquiry",
+      "delivery": {
+        "mode": "enquiry",
+        "file_ref": null
+      }
+    },
+    {
+      "id": "HRS-004",
+      "slug": "product-hrs-004",
+      "title": "Payroll MIS Toolkit",
+      "category": "Payroll & Compliance",
+      "description": "Editable payroll summary and variance MIS formats in Excel.",
+      "format": "Editable Excel",
+      "price": null,
+      "status": "enquiry",
+      "delivery": {
+        "mode": "enquiry",
+        "file_ref": null
+      }
+    },
+    {
+      "id": "HRS-005",
+      "slug": "product-hrs-005",
+      "title": "HR Policy Pack",
+      "category": "HR Operations",
+      "description": "Core HR policies in editable form, ready to adapt to your business.",
+      "format": "Editable Word",
+      "price": null,
+      "status": "enquiry",
+      "delivery": {
+        "mode": "enquiry",
+        "file_ref": null
+      }
+    },
+    {
+      "id": "HRS-006",
+      "slug": "product-hrs-006",
+      "title": "Performance Management Toolkit",
+      "category": "HR Operations",
+      "description": "Goal-setting, review forms and rating guides for appraisal cycles.",
+      "format": "Editable Word / Excel",
+      "price": null,
+      "status": "enquiry",
+      "delivery": {
+        "mode": "enquiry",
+        "file_ref": null
+      }
+    },
+    {
+      "id": "HRS-007",
+      "slug": "product-hrs-007",
+      "title": "HR Audit Toolkit",
+      "category": "Payroll & Compliance",
+      "description": "Checklists to self-review documentation and statutory compliance.",
+      "format": "Editable Excel / PDF",
+      "price": null,
+      "status": "enquiry",
+      "delivery": {
+        "mode": "enquiry",
+        "file_ref": null
+      }
+    },
+    {
+      "id": "HRS-008",
+      "slug": "product-hrs-008",
+      "title": "HR SOP Pack",
+      "category": "HR Operations",
+      "description": "Standard operating procedures for common HR processes.",
+      "format": "Editable Word",
+      "price": null,
+      "status": "enquiry",
+      "delivery": {
+        "mode": "enquiry",
+        "file_ref": null
+      }
+    }
+  ]
+}

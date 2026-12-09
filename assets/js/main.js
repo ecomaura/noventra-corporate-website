@@ -1,18 +1,35 @@
-/* Noventra – shared behaviour. Edit the number below (country code + number, digits only). */
-var WA_NUMBER = "919999999999";
-function waLink(text){return "https://wa.me/"+WA_NUMBER+"?text="+encodeURIComponent(text||"Hello Noventra, I would like to discuss a requirement.");}
+/* Noventra – shared behaviour.
+   WhatsApp links are real URLs in the HTML (no JS needed). Forms post to FORM_ENDPOINT (see README). */
+var WA_NUMBER = "917400219180";
+var FORM_ENDPOINT = "https://formsubmit.co/ajax/info@noventracorporate.co.in";
+var CONTACT_EMAIL = "info@noventracorporate.co.in";
 document.addEventListener("DOMContentLoaded",function(){
   var nav=document.getElementById("nav"),btn=document.getElementById("menu-btn");
   if(btn){btn.addEventListener("click",function(){var o=nav.classList.toggle("open");btn.setAttribute("aria-expanded",o);});}
-  document.querySelectorAll("[data-wa]").forEach(function(a){a.href=waLink(a.getAttribute("data-wa"));a.target="_blank";a.rel="noopener";});
   document.querySelectorAll(".yr").forEach(function(e){e.textContent=new Date().getFullYear();});
-  var f=document.getElementById("enquiry-form");
-  if(f){f.addEventListener("submit",function(e){e.preventDefault();
-    var d=new FormData(f);
-    var msg="Hello Noventra,\nName: "+d.get("name")+"\nEmail: "+d.get("email")+"\nPhone: "+d.get("phone")+"\nArea: "+d.get("area")+"\nRequirement: "+(d.get("message")||"-");
-    window.open(waLink(msg),"_blank","noopener");
-    document.getElementById("form-note").textContent="Opening WhatsApp with your enquiry. Press send there to complete it.";
-  });}
+  function esc(t){var d=document.createElement("div");d.textContent=t;return d.innerHTML;}
+  document.querySelectorAll("form[data-form]").forEach(function(f){
+    var note=f.querySelector(".form-note"),submit=f.querySelector("button[type=submit]");
+    f.addEventListener("submit",function(e){
+      e.preventDefault();
+      if(!f.checkValidity()){f.reportValidity();return;}
+      var d=new FormData(f);
+      if(d.get("_honey")){return;}
+      submit.disabled=true;note.className="form-note";note.textContent="Sending…";
+      fetch(FORM_ENDPOINT,{method:"POST",headers:{"Accept":"application/json"},body:d})
+        .then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok||String(j.success)==="false"){throw new Error("fail");}return j;});})
+        .then(function(){
+          if(window.gtag){gtag("event","generate_lead",{form_id:f.id});}
+          var mail=esc(String(d.get("email")||""));
+          f.innerHTML='<div class="form-ok" role="status" tabindex="-1"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><h3>'+esc(f.getAttribute("data-ok-title"))+'</h3><p>'+esc(f.getAttribute("data-ok-text"))+(mail?' We have your email as <b>'+mail+'</b>.':'')+'</p></div>';
+          var ok=f.querySelector(".form-ok");if(ok){ok.focus();}
+        })
+        .catch(function(){
+          submit.disabled=false;note.className="form-note err";
+          note.innerHTML='We could not send this just now. Please try again, or email <a href="mailto:'+CONTACT_EMAIL+'">'+CONTACT_EMAIL+'</a> or <a href="https://wa.me/'+WA_NUMBER+'?text=Hi%20Noventra%2C%20I%20would%20like%20to%20discuss%20an%20HR%20requirement." target="_blank" rel="noopener">WhatsApp us</a>.';
+        });
+    });
+  });
 });
 
 /* ===== Motion (v1.1.0): scroll reveal, count-up, header state, hero parallax ===== */
