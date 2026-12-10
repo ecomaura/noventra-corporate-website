@@ -8,7 +8,7 @@ import re, html, json, os, datetime
 from urllib.parse import quote
 
 # ======================= CONFIG =======================
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 V = f"?v={VERSION}"
 SITE = "https://noventracorporate.co.in/"
 BUILD_DATE = "2026-12-09"
@@ -463,14 +463,9 @@ def page(fname, title, desc, active, body, jsonld="", og_type="website", noindex
 
 # ======================= HOME =======================
 def dash_hero():
-    bars = [[40, 70, 55, 85], [60, 45, 80, 65], [35, 60, 50, 90], [70, 55, 75, 45], [50, 80, 60, 70]]
-    rows = "".join(
-        f'<li><span class="dh-n">{i+1}</span><span class="dh-t">{n}</span><span class="dh-b">' + "".join(f'<i style="height:{v}%"></i>' for v in bars[i]) + '</span></li>'
-        for i, (_, n, _) in enumerate(DASHBOARDS))
-    return f'''<div class="dash-hero"><div class="dh-top"><span class="dots"><i></i><i></i><i></i></span><b>MIS Dashboard Review</b><span class="tag">Monthly</span></div>
-<div class="dh-flow"><span>Data</span>{ic("arrow")}<span>Dashboards</span>{ic("arrow")}<span>Review</span>{ic("arrow")}<span class="gold">Action</span></div>
-<p class="dh-h">How we work: 5 dashboards + 1 tracker</p><ul class="dh-list">{rows}</ul>
-<div class="dh-track">{ic("clipboard")}<div><b>{TRACKER[1]}</b><span>{TRACKER[2]}</span></div></div></div>'''
+    src = "hero-hr-mis-dashboard.webp"
+    alt = "Sample Noventra HR MIS dashboard with illustrative data: headcount, attrition, absenteeism, open positions, payroll, statutory status and management actions"
+    return f'''<a class="hero-dash" href="assets/img/{src}{V}" target="_blank" rel="noopener" aria-label="Open the sample HR MIS dashboard at full size">{img(src, alt, 1594, 987, lazy=False)}</a>'''
 
 def led_by():
     cards = "".join(f'<div class="leader sm" data-placeholder><div class="avatar" aria-hidden="true">{ic("users")}</div><div><b>{n}</b><span>{r}</span></div></div>' for n, r, _ in LEADERS)

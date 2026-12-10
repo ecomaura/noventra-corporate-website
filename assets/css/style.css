@@ -226,18 +226,9 @@ a.tl{color:var(--navy);font-weight:700;text-decoration:underline;text-underline-
 
 /* hero dashboard review (replaces stock image) */
 .hero-vis{display:flex;align-items:center;justify-content:center;padding:34px 0}
-.dash-hero{width:min(460px,100%);background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 22px 50px rgba(15,42,122,.16);overflow:hidden}
-.dh-top{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--navy);color:#fff;font-size:.9rem}.dh-top b{flex:1}
-.dh-top .tag{background:var(--gold);color:var(--navy-d)}
-.dots{display:inline-flex;gap:5px}.dots i{width:9px;height:9px;border-radius:50%;background:#ff6b6b}.dots i:nth-child(2){background:var(--gold)}.dots i:nth-child(3){background:#4cd08a}
-.dh-flow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;padding:12px 14px;background:var(--bg);font-size:.78rem;font-weight:700;color:var(--navy-d)}
-.dh-flow span{background:#fff;border:1px solid var(--line);border-radius:99px;padding:4px 11px}.dh-flow span.gold{background:var(--gold);border-color:var(--gold)}.dh-flow .ic{width:1em;color:var(--muted)}
-.dh-h{padding:14px 16px 4px;font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--navy-d)}
-.dh-list{padding:2px 16px 8px}.dh-list li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:.88rem;font-weight:600}
-.dh-n{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--navy);color:#fff;font-size:.72rem;font-weight:800;flex:none}
-.dh-t{flex:1}.dh-b{display:inline-flex;align-items:flex-end;gap:3px;height:22px}.dh-b i{display:block;width:6px;background:var(--gold);border-radius:2px}.dh-b i:nth-child(odd){background:var(--navy)}
-.dh-track{display:flex;gap:12px;align-items:center;margin:6px 16px 16px;padding:12px;border-radius:10px;background:#fffaea;border:1px solid #f3dc8c}
-.dh-track .ic{font-size:1.6rem;color:var(--navy)}.dh-track b{display:block;font-size:.88rem;color:var(--navy-d)}.dh-track span{font-size:.8rem;color:var(--muted)}
+.hero-dash{display:block;width:100%;border-radius:14px;overflow:hidden;border:1px solid var(--line);box-shadow:0 22px 50px rgba(15,42,122,.16)}
+.hero-dash img{display:block;width:100%;height:auto}
+@media (min-width:861px){.hero-in{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}}
 
 /* core strengths (replaces stats band) */
 .sub-h{font-size:1.15rem;font-weight:700;color:var(--navy)}
