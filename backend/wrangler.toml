@@ -4,6 +4,7 @@ compatibility_date = "2026-01-01"
 
 [vars]
 SITE_ORIGIN = "https://ecomaura.github.io"
+SITE_URL = "https://ecomaura.github.io/noventra-corporate-website"
 
 [[d1_databases]]
 binding = "DB"

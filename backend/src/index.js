@@ -105,22 +105,61 @@ async function publicApi(request, env, ctx, url) {
   return fail("Not found", 404, cors);
 }
 
-const shell = (title, body, status = 200) => new Response(
-  `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)}</title><style>body{font:16px/1.6 system-ui,sans-serif;color:#141d38;max-width:34rem;margin:3rem auto;padding:0 1.2rem}h1{color:#0f2a7a;font-size:1.5rem}li{margin:.6rem 0}a{color:#0f2a7a;font-weight:700}</style><h1>${esc(title)}</h1>${body}<p>Need help? Email info@noventracorporate.co.in.</p>`,
-  { status, headers: { "Content-Type": "text/html;charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" } });
+const CSS = `*{box-sizing:border-box;margin:0;padding:0}
+body{font:16px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;background:#f5f7fb;color:#141d38;min-height:100vh;display:flex;flex-direction:column}
+a{color:#0f2a7a;font-weight:700}a:focus-visible{outline:3px solid #f2b705;outline-offset:3px}
+header{background:#fff;border-bottom:1px solid #e2e7f1;padding:14px 20px}header img{display:block;height:40px}
+main{flex:1;width:100%;max-width:640px;margin:0 auto;padding:32px 16px 48px}
+.panel{background:#fff;border:1px solid #e2e7f1;border-radius:12px;box-shadow:0 8px 28px rgba(15,42,122,.08);overflow:hidden}
+.top{background:#0a1d58;color:#fff;padding:32px 28px;text-align:center;border-bottom:4px solid #f2b705}
+.top h1{font-size:1.65rem;line-height:1.25}.top p{color:#cfd8f3;margin-top:8px}
+.badge{width:60px;height:60px;margin:0 auto 16px;border-radius:50%;background:#1faa59;display:grid;place-items:center}
+.badge.warn{background:#f2b705;color:#0a1d58;font-size:2rem;font-weight:800}
+.body{padding:28px}
+.file{border:1px solid #e2e7f1;border-radius:12px;padding:18px;margin-bottom:14px}
+.file b{display:block;overflow-wrap:anywhere}.file span{color:#53607e;font-size:.85rem}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;padding:16px;border-radius:10px;background:#f2b705;color:#0a1d58;font-size:1.1rem;font-weight:800;text-decoration:none}
+.btn:hover{background:#ffc51a}
+dl{margin-top:22px;border-top:1px solid #e2e7f1}dl div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid #e2e7f1;font-size:.92rem}
+dt{color:#53607e}dd{font-weight:700;text-align:right;overflow-wrap:anywhere}
+.note{margin-top:18px;background:#fffaea;border:1px solid #f3dc8c;border-radius:10px;padding:14px 16px;font-size:.92rem}
+.help{text-align:center;margin-top:22px;font-size:.92rem;color:#53607e}`;
+const TICK = '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+const ARROW = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>';
+
+function shell(env, { title, intro = "", body = "", ok = false, status = 200 }) {
+  const site = esc((env.SITE_URL || env.SITE_ORIGIN).replace(/\/$/, ""));
+  return new Response(`<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)} | Noventra Corporate Services</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700;800&display=swap"><style>${CSS}</style></head><body>
+<header><a href="${site}/index.html"><img src="${site}/assets/img/logo.svg" alt="Noventra Corporate Services"></a></header>
+<main><div class="panel"><div class="top"><div class="badge${ok ? "" : " warn"}">${ok ? TICK : "!"}</div><h1>${esc(title)}</h1>${intro && `<p>${esc(intro)}</p>`}</div>
+<div class="body">${body}<p class="help">Need help? <a href="mailto:info@noventracorporate.co.in">Email us</a> or <a href="https://wa.me/917400219180">chat on WhatsApp</a>.<br><a href="${site}/hr-store.html">Back to HR Store</a></p></div></div></main></body></html>`,
+    { status, headers: { "Content-Type": "text/html;charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" } });
+}
+const fileSize = (n) => (n < 1048576 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1048576).toFixed(1)} MB`);
 
 async function download(env, url) {
   const token = url.searchParams.get("t");
   const orderId = await open(env, "dl", token);
   const order = orderId && (await env.DB.prepare("SELECT o.*, p.title FROM orders o JOIN products p ON p.id=o.product_id WHERE o.id=? AND o.status='paid'").bind(orderId).first());
-  if (!order) return shell("This download link is not valid", "<p>It may have expired. Write to us with your order ID and we will send a new one.</p>", 403);
+  if (!order) return shell(env, { title: "This download link is not valid", intro: "It may have expired. Write to us with your order ID and we will send a new one.", status: 403 });
   const { results: files } = await env.DB.prepare("SELECT * FROM files WHERE product_id=? ORDER BY name").bind(order.product_id).all();
   const file = files.find((f) => f.id === url.searchParams.get("f"));
-  if (!file) return shell(order.title, `<p>Order ${esc(order.id)}. This link works for ${LINK_DAYS} days, so save your files now.</p><ul>${files.map((f) => `<li><a href="/download?t=${esc(token)}&f=${f.id}">${esc(f.name)}</a></li>`).join("")}</ul>`);
+  if (!file) {
+    const until = new Date(+token.split(".")[2] * 1000).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
+    const list = files.map((f) => `<div class="file"><b>${esc(f.name)}</b><span>${fileSize(f.size)}</span><a class="btn" href="/download?t=${esc(token)}&f=${esc(f.id)}">${ARROW} Download${files.length > 1 ? " file" : " your files"}</a></div>`).join("");
+    const rows = [["Plan", order.title], ["Amount paid", "₹" + (order.amount / 100).toLocaleString("en-IN")], ["Order ID", order.id], ["Email", order.email]]
+      .map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("");
+    return shell(env, {
+      ok: true, title: "Payment successful",
+      intro: files.length ? `Thank you${order.name ? ", " + order.name : ""}. Your ${order.title} download is ready.` : `Thank you. Your ${order.title} files are not attached yet, so please contact us.`,
+      body: `${list}<dl>${rows}</dl>${files.length ? `<p class="note"><b>Save your files now.</b> This link works until ${until}. Keep your order ID for any questions.</p>` : ""}`,
+    });
+  }
   const object = await env.FILES.get(file.id, "stream");
-  if (!object) return shell("File unavailable", "<p>Please contact us and we will send it to you.</p>", 404);
+  if (!object) return shell(env, { title: "File unavailable", intro: "Please contact us and we will send it to you.", status: 404 });
   const r = await env.DB.prepare("UPDATE orders SET downloads=downloads+1 WHERE id=? AND downloads<?").bind(order.id, MAX_DOWNLOADS * files.length).run();
-  if (!r.meta.changes) return shell("Download limit reached", "<p>Contact us if you need the files again.</p>", 429);
+  if (!r.meta.changes) return shell(env, { title: "Download limit reached", intro: "Contact us if you need the files again.", status: 429 });
   return new Response(object, { headers: { "Content-Type": "application/octet-stream", "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(file.name)}`, "Cache-Control": "no-store" } });
 }
 
