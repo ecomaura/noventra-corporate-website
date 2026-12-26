@@ -1,0 +1,16 @@
+name = "noventra-store"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+SITE_ORIGIN = "https://ecomaura.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "noventra-store"
+database_id = "f5ae17c6-b5ff-429f-bf29-d7896938e8f1"
+migrations_dir = "migrations"
+
+[[kv_namespaces]]
+binding = "FILES"
+id = "20a1cde3e69a435db05653529fc147c4"

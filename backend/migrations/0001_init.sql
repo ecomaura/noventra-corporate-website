@@ -1,0 +1,12 @@
+CREATE TABLE products(id TEXT PRIMARY KEY, title TEXT NOT NULL, price INTEGER, on_sale INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE files(id TEXT PRIMARY KEY, product_id TEXT NOT NULL REFERENCES products(id), name TEXT NOT NULL, size INTEGER NOT NULL, created INTEGER NOT NULL);
+CREATE TABLE orders(id TEXT PRIMARY KEY, product_id TEXT NOT NULL, amount INTEGER NOT NULL, name TEXT, email TEXT, phone TEXT, status TEXT NOT NULL DEFAULT 'created', payment_id TEXT, downloads INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL, paid INTEGER);
+CREATE TABLE logins(ip TEXT, at INTEGER);
+INSERT INTO products(id,title) VALUES('HRS-001','Employee Joining Kit');
+INSERT INTO products(id,title) VALUES('HRS-002','Leave & Attendance Pack');
+INSERT INTO products(id,title) VALUES('HRS-003','Recruitment Tracker');
+INSERT INTO products(id,title) VALUES('HRS-004','Payroll MIS Toolkit');
+INSERT INTO products(id,title) VALUES('HRS-005','HR Policy Pack');
+INSERT INTO products(id,title) VALUES('HRS-006','Performance Management Toolkit');
+INSERT INTO products(id,title) VALUES('HRS-007','HR Audit Toolkit');
+INSERT INTO products(id,title) VALUES('HRS-008','HR SOP Pack');

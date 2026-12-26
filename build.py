@@ -8,7 +8,7 @@ import re, html, json, os, datetime
 from urllib.parse import quote
 
 # ======================= CONFIG =======================
-VERSION = "1.2.1"
+VERSION = "1.3.0"
 V = f"?v={VERSION}"
 SITE = "https://noventracorporate.co.in/"
 BUILD_DATE = "2026-12-09"
@@ -22,6 +22,7 @@ ADDRESS_FULL = ""            # TODO: full office address, when supplied (shown o
 GA_ID = ""                   # TODO: GA4 Measurement ID, e.g. "G-XXXXXXXXXX" (no tracking is loaded while empty)
 GSC_TOKEN = ""               # TODO: Search Console "google-site-verification" meta content (optional if verified via DNS)
 FORM_ENDPOINT = "https://formsubmit.co/ajax/" + EMAIL   # swap for any form backend; see README
+STORE_API = ""              # URL of the store backend (see backend/README.md). Empty = enquiry-only store.
 CTA_TEXT = "Book a Free 20-Minute HR Discovery Call"
 CTA_HREF = "contact.html#discovery-call"
 P = {  # svg icon paths (24x24 stroke icons)
@@ -436,6 +437,8 @@ SPRITE_ = SPRITE
 PAGES = []   # (file, priority) for sitemap
 
 def page(fname, title, desc, active, body, jsonld="", og_type="website", noindex=False):
+    store_js = (f'<script src="https://checkout.razorpay.com/v1/checkout.js"></script><script src="assets/js/store.js{V}" data-api="{STORE_API}"></script>'
+                if STORE_API and fname.startswith(("hr-store", "product-")) else "")
     url = SITE if fname == "index.html" else SITE + fname
     full_title = f"{title} | Noventra Corporate Services"
     robots = '<meta name="robots" content="noindex">' if noindex else ""
@@ -458,7 +461,7 @@ def page(fname, title, desc, active, body, jsonld="", og_type="website", noindex
 {header(active)}
 <main id="main">{body}</main>
 {footer()}
-<script src="assets/js/main.js{V}"></script></body></html>'''
+<script src="assets/js/main.js{V}"></script>{store_js}</body></html>'''
     open(fname, "w", encoding="utf-8").write(out)
 
 # ======================= HOME =======================
@@ -597,10 +600,12 @@ def product_card(p):
             f'<div class="btns tight"><a class="btn btn-outline btn-sm" href="product-{pid.lower()}.html">View details</a>'
             f'<a class="btn btn-primary btn-sm" href="{esc(mailto_request(pid, t))}">{ic("mail")} Request this template</a></div></div>')
 
+ENQUIRY_HOW = "The store is enquiry-based for now. Choose a template, send a request, and we reply with details and the next step. Online ordering and secure digital downloads are planned for a later upgrade."
+STORE_HOW = "Choose a kit, pay securely through Razorpay and download your files straight away. Kits without a Buy button are available on request."
 store_secs = "".join(
     f'<h2 class="cat-h" id="{slug(c)}">{c}</h2><div class="grid g3">' + "".join(product_card(p) for p in PRODUCTS if p[2] == c) + "</div>" for c in STORE_CATS)
 store = phero("HR Store", "Ready-to-use HR formats and management tools", "Editable HR resources designed for practical business use.") + f'''
-<section class="sec"><div class="container"><div class="card hl" style="margin-bottom:26px"><h3>{ic("cart")}How the HR Store works</h3><p>The store is enquiry-based for now. Choose a template, send a request, and we reply with details and the next step. Online ordering and secure digital downloads are planned for a later upgrade.</p></div>
+<section class="sec"><div class="container"><div class="card hl" style="margin-bottom:26px"><h3>{ic("cart")}How the HR Store works</h3><p>{STORE_HOW if STORE_API else ENQUIRY_HOW}</p></div>
 <p class="cat-nav">{"".join(f'<a href="#{slug(c)}">{c}</a>' for c in STORE_CATS)}</p>{store_secs}</div></section>{cta_band("Need something custom?", "We can adapt any format to your policies and workflow.")}'''
 page("hr-store.html", "HR Templates &amp; Toolkits Store | HR Consultants in Thane",
      "Editable HR templates, policy packs, payroll MIS formats and toolkits from Noventra, HR consultants in Thane. Request any template by enquiry.", "hr-store.html", store)
@@ -615,7 +620,7 @@ for pid, t, cat, d, fmt in PRODUCTS:
     pbody = (phero(f'<a href="hr-store.html">HR Store</a> / {t}', t, d) +
         f'''<section class="sec" data-product-id="{pid}"><div class="container split" style="align-items:start"><div><span class="tag">{cat}</span>
 <h2 style="margin:12px 0">About this template</h2><p>{d}</p>
-<ul class="ticks" style="margin-top:14px"><li>{ic("check")}Product ID: <b>{pid}</b></li><li>{ic("check")}Format: {fmt}</li><li>{ic("check")}Category: {cat}</li><li>{ic("check")}Shared securely after your request, and adaptable to your policies</li></ul>
+<ul class="ticks" style="margin-top:14px"><li>{ic("check")}Product ID: <b>{pid}</b></li><li>{ic("check")}Format: {fmt}</li><li>{ic("check")}Category: {cat}</li><li>{ic("check")}{"Secure download after payment" if STORE_API else "Shared securely after your request"}, and adaptable to your policies</li></ul>
 <span class="price" data-price="" hidden></span>
 <div class="btns"><a class="btn btn-primary" href="{esc(mailto_request(pid, t))}">{ic("mail")} Request this template</a><a class="btn btn-outline" href="hr-store.html">Back to HR Store</a></div></div>{form}</div></section>''')
     page(f"product-{pid.lower()}.html", f"{t} | HR Templates",
@@ -701,7 +706,7 @@ privacy = phero("Privacy Policy", "Privacy Policy", f"How Noventra Corporate Ser
 <li><b>Technical information:</b> if analytics is enabled, standard information such as pages viewed, device and browser type and approximate location, collected through cookies or similar technologies.</li></ul>
 <h2>How we use it</h2><ul><li>To respond to your enquiry and schedule discovery calls.</li><li>To send the resource or template you requested.</li><li>To send a confirmation of your submission.</li><li>To understand how the website is used and improve it.</li><li>To meet legal and accounting obligations.</li></ul>
 <p>We do not sell your personal information.</p>
-<h2>Who we share it with</h2><p>We share information only with service providers who help us run the website and handle your requests, such as our form-delivery and email providers and our analytics provider, and where required by law. These providers process information on our behalf and may store it on servers outside India.</p>
+<h2>Who we share it with</h2><p>We share information only with service providers who help us run the website and handle your requests, such as our payment gateway (Razorpay), hosting, form-delivery and email providers and our analytics provider, and where required by law. These providers process information on our behalf and may store it on servers outside India.</p>
 <h2>Cookies and analytics</h2><p>We may use Google Analytics to understand website use. You can block or delete cookies in your browser settings, or use Google's opt-out tools.</p>
 <h2>How long we keep it</h2><p>We keep enquiry information for as long as needed to deal with your request and our business relationship, and for any period required by law, after which we delete or anonymise it.</p>
 <h2>Security</h2><p>We take reasonable steps to protect information, but no method of transmission over the internet is completely secure.</p>
@@ -711,12 +716,14 @@ privacy = phero("Privacy Policy", "Privacy Policy", f"How Noventra Corporate Ser
 </article></div></section>'''
 page("privacy-policy.html", "Privacy Policy", "Privacy Policy of Noventra Corporate Services, HR consultants in Thane: what we collect, how we use it and your rights.", "", privacy)
 
+ENQUIRY_TERMS = "<h2>HR Store enquiries</h2><p>The HR Store is enquiry-based. A request is not an order, and pricing, availability and delivery terms are confirmed by us in writing.</p>"
+STORE_TERMS = '<h2>HR Store purchases</h2><p>Prices are in Indian rupees. Payments are processed by Razorpay. After payment is confirmed you receive a time-limited download link. A purchase licenses the files for your own organisation; you may not resell or redistribute them. See our <a href="refund-policy.html">Refund Policy</a>.</p>'
 terms = phero("Terms &amp; Conditions", "Terms &amp; Conditions", f"The terms that apply when you use this website. Last updated: {UPD}.") + f'''
 <section class="sec"><div class="container"><article class="prose narrow">
 <h2>Using this website</h2><p>By using this website you agree to these terms. If you do not agree, please do not use it.</p>
 <h2>Information and advice</h2><p>Content on this website, including articles, checklists and templates, is general information for businesses. It is not legal, tax or financial advice. Laws, rates and due dates change, so please confirm what applies to you with a qualified adviser. Consulting services are provided only under a written agreement or work order with Noventra.</p>
 <h2>Free resources and templates</h2><p>Free resources and templates are provided as is, for your own internal business use. You may adapt them for your organisation, but you may not resell, redistribute or publish them as your own without our written permission. Templates must be reviewed against your policies and applicable law before use.</p>
-<h2>HR Store enquiries</h2><p>The HR Store is enquiry-based. A request is not an order, and pricing, availability and delivery terms are confirmed by us in writing.</p>
+{STORE_TERMS if STORE_API else ENQUIRY_TERMS}
 <h2>Intellectual property</h2><p>The content, design, logo and materials on this website belong to Noventra Corporate Services or its licensors and are protected by law.</p>
 <h2>Your submissions</h2><p>Information you submit through forms must be accurate and must not be unlawful or infringe anyone's rights. How we handle it is explained in our <a href="privacy-policy.html">Privacy Policy</a>.</p>
 <h2>Limitation of liability</h2><p>To the extent permitted by law, Noventra is not liable for any loss arising from your use of this website or reliance on its content. We do not guarantee that the website will be uninterrupted or error-free.</p>
@@ -725,6 +732,15 @@ terms = phero("Terms &amp; Conditions", "Terms &amp; Conditions", f"The terms th
 <h2>Contact</h2><p>Questions about these terms: <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
 </article></div></section>'''
 page("terms.html", "Terms &amp; Conditions", "Terms and conditions for using the Noventra Corporate Services website, free resources and HR Store enquiries.", "", terms)
+
+if STORE_API:
+    refund = phero("Refund Policy", "Refund &amp; Delivery Policy", "How HR Store purchases are delivered and refunded.") + f'''
+<section class="sec"><div class="container"><article class="prose narrow">
+<h2>Delivery</h2><p>Kits are digital. A download link appears as soon as payment is confirmed and stays valid for 7 days. No physical goods are shipped.</p>
+<h2>Refunds</h2><p>Because files are delivered instantly, sales are final except where you were charged twice, or the files are missing, damaged or materially different from the description and we cannot fix this.</p>
+<h2>How to ask</h2><p>Email <a href="mailto:{EMAIL}">{EMAIL}</a> with your order ID within 7 days of purchase. Approved refunds go back to the original payment method, usually within 5 to 7 working days.</p>
+</article></div></section>'''
+    page("refund-policy.html", "Refund &amp; Delivery Policy", "Delivery and refund terms for Noventra HR Store purchases.", "", refund)
 
 nf = phero("Page not found", "We couldn’t find that page", "The link may be old or mistyped.") + f'<section class="sec"><div class="container"><div class="btns" style="margin:0"><a class="btn btn-primary" href="index.html">Go to homepage</a><a class="btn btn-outline" href="contact.html">Contact us</a></div></div></section>'
 page("404.html", "Page not found", "Page not found.", "", nf, noindex=True)
