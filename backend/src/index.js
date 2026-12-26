@@ -1,6 +1,6 @@
 import ADMIN_HTML from "./admin.html";
 
-const DAY = 86400, LINK_DAYS = 7, MAX_DOWNLOADS = 20, MAX_UPLOAD = 50 * 1024 * 1024;
+const DAY = 86400, LINK_DAYS = 7, MAX_DOWNLOADS = 20, MAX_UPLOAD = 25 * 1024 * 1024;
 const now = () => Math.floor(Date.now() / 1000);
 const enc = new TextEncoder();
 const json = (data, status = 200, headers = {}) => Response.json(data, { status, headers: { "Cache-Control": "no-store", ...headers } });
@@ -117,11 +117,11 @@ async function download(env, url) {
   const { results: files } = await env.DB.prepare("SELECT * FROM files WHERE product_id=? ORDER BY name").bind(order.product_id).all();
   const file = files.find((f) => f.id === url.searchParams.get("f"));
   if (!file) return shell(order.title, `<p>Order ${esc(order.id)}. This link works for ${LINK_DAYS} days, so save your files now.</p><ul>${files.map((f) => `<li><a href="/download?t=${esc(token)}&f=${f.id}">${esc(f.name)}</a></li>`).join("")}</ul>`);
-  const object = await env.FILES.get(file.id);
+  const object = await env.FILES.get(file.id, "stream");
   if (!object) return shell("File unavailable", "<p>Please contact us and we will send it to you.</p>", 404);
   const r = await env.DB.prepare("UPDATE orders SET downloads=downloads+1 WHERE id=? AND downloads<?").bind(order.id, MAX_DOWNLOADS * files.length).run();
   if (!r.meta.changes) return shell("Download limit reached", "<p>Contact us if you need the files again.</p>", 429);
-  return new Response(object.body, { headers: { "Content-Type": "application/octet-stream", "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(file.name)}`, "Cache-Control": "no-store" } });
+  return new Response(object, { headers: { "Content-Type": "application/octet-stream", "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(file.name)}`, "Cache-Control": "no-store" } });
 }
 
 async function admin(request, env, url) {
@@ -163,7 +163,7 @@ async function admin(request, env, url) {
     const product = url.searchParams.get("product");
     const name = (url.searchParams.get("name") || "").replace(/[\\/\x00-\x1f]/g, "_").slice(0, 150);
     const size = Number(request.headers.get("Content-Length"));
-    if (!name || !(size > 0) || size > MAX_UPLOAD) return fail("Choose a file up to 50 MB.");
+    if (!name || !(size > 0) || size > MAX_UPLOAD) return fail("Choose a file up to 25 MB.");
     if (!(await env.DB.prepare("SELECT 1 FROM products WHERE id=?").bind(product).first())) return fail("Unknown product.", 404);
     const id = crypto.randomUUID();
     await env.FILES.put(id, request.body);
