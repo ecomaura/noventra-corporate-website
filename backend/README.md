@@ -26,4 +26,4 @@ Cloudflare Worker: Razorpay checkout, private kit storage (Workers KV), orders (
 Set secrets `RESEND_API_KEY` and `MAIL_FROM` (a sender on a domain verified in Resend). Without them the buyer gets the link on screen only, and you can issue a new one from the admin panel.
 
 ## Limits
-Uploads up to 25 MB per file, 1 GB in total on the free plan. Links last 7 days. Adding a new product still means editing `PRODUCTS` in `build.py` and inserting a row in the `products` table.
+Uploads up to 25 MB per file, 1 GB in total on the free plan. Links last 7 days. Adding a new product still means editing `PLANS` in `build.py` and inserting a row in the `products` table.

@@ -8,7 +8,7 @@ import re, html, json, os, datetime
 from urllib.parse import quote
 
 # ======================= CONFIG =======================
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 V = f"?v={VERSION}"
 SITE = "https://noventracorporate.co.in/"
 BUILD_DATE = "2026-12-09"
@@ -158,18 +158,25 @@ LEADERS = [
 WHO_WE_WORK_WITH = "Growing businesses and workforce-intensive organisations across logistics, manufacturing, retail, IT, trading and professional services."
 TESTIMONIAL = ("Client testimonial and results summary to be added.", "Client name, designation, company")
 
-# --- HR Store (enquiry-based; price hidden; ids are permanent) ---
-PRODUCTS = [  # id, title, category, description, format
- ("HRS-001", "Employee Joining Kit", "HR Operations", "Joining forms, checklists and letters to onboard every new hire consistently.", "Editable Word / Excel"),
- ("HRS-002", "Leave &amp; Attendance Pack", "HR Operations", "Leave policy format, trackers and monthly attendance review sheets.", "Editable Word / Excel"),
- ("HRS-003", "Recruitment Tracker", "Recruitment", "Requisition-to-offer tracker with status, source and cost fields.", "Editable Excel"),
- ("HRS-004", "Payroll MIS Toolkit", "Payroll &amp; Compliance", "Editable payroll summary and variance MIS formats in Excel.", "Editable Excel"),
- ("HRS-005", "HR Policy Pack", "HR Operations", "Core HR policies in editable form, ready to adapt to your business.", "Editable Word"),
- ("HRS-006", "Performance Management Toolkit", "HR Operations", "Goal-setting, review forms and rating guides for appraisal cycles.", "Editable Word / Excel"),
- ("HRS-007", "HR Audit Toolkit", "Payroll &amp; Compliance", "Checklists to self-review documentation and statutory compliance.", "Editable Excel / PDF"),
- ("HRS-008", "HR SOP Pack", "HR Operations", "Standard operating procedures for common HR processes.", "Editable Word"),
+# --- HR Store plans (enquiry-based; ids are permanent) ---
+# Prices and monthly download limits for Plus and above await business approval. Set True to publish them.
+SHOW_PRICES = False
+# id, name, last resource number, monthly price (INR), monthly downloads, summary, description
+PLANS = [
+ ("HRP-001", "HR Smart", 58, 149, 12, "Core HR documents, from recruitment and joining to payroll, policies and exit.",
+  "For small teams putting the HR basics in order. It covers the employee journey from job description to exit, with attendance, leave and payroll formats, HR policies and SOPs, dashboards and calculators."),
+ ("HRP-002", "HR Plus", 120, 239, 20, "Everything in HR Smart, plus employee administration forms, registers and trackers.",
+  "For businesses that need complete employee records. It adds forms, checklists, registers and trackers for employee files, probation, manpower planning, helpdesk, engagement and training."),
+ ("HRP-003", "HR Growth", 199, 399, 35, "Everything in HR Plus, plus wider HR operations and a manufacturing toolkit.",
+  "For growing and factory-based businesses. It adds HR operations and payroll formats and a manufacturing toolkit for shifts, contract labour, wage and overtime registers, safety and factory reporting."),
+ ("HRP-004", "HR Professional", 238, 455, 50, "Everything in HR Growth, plus a corporate HR toolkit for management reporting.",
+  "For HR teams reporting to management. It adds corporate MIS and dashboards, policies, budgets, performance and succession planning, and approval and clearance formats."),
+ ("HRP-005", "HR Premium", 289, 599, 75, "The full catalogue, including the textile and jewellery toolkits.",
+  "For businesses that want every resource in one plan. It adds toolkits for textile and jewellery operations, covering manpower, attendance, incentives, payroll checks, safety and compliance."),
 ]
-STORE_CATS = ["HR Operations", "Payroll &amp; Compliance", "Recruitment"]
+CATALOGUE = json.load(open("data/catalogue.json", encoding="utf-8"))  # code, title (null = unconfirmed), category, type
+TYPE_NOTES = [("Self-Customizable", "Editable formats you adapt yourself"), ("Portal Generated", "Generated for you from your details"),
+              ("Noventra Customization", "Customised by Noventra as a separate service"), ("Limited", "Shared with restrictions")]
 
 # --- Free resources: access = "form" (short form, emailed) or a file path under assets/ for direct download ---
 RESOURCES = [  # id, title, what it is, format, access
@@ -589,47 +596,63 @@ page("why-noventra.html", "Why Choose Noventra: HR Consulting in Thane &amp; Mum
 
 # ======================= HR STORE (enquiry-based; architecture-ready) =======================
 def mailto_request(pid, title):
-    t = html.unescape(title)
-    body = "Hello Noventra,\nI would like to request: %s (Product ID: %s).\n\nName:\nCompany:\nPhone:" % (t, pid)
-    return f"mailto:{EMAIL}?subject={quote('Template request: ' + t + ' (' + pid + ')')}&body={quote(body)}"
+    body = "Hello Noventra,\nI would like to know about the %s plan (Plan ID: %s).\n\nName:\nCompany:\nPhone:" % (title, pid)
+    return f"mailto:{EMAIL}?subject={quote('Plan enquiry: ' + title + ' (' + pid + ')')}&body={quote(body)}"
 
-def product_card(p):
-    pid, t, cat, d, fmt = p
-    return (f'<div class="card prod" data-product-id="{pid}" data-category="{slug(cat)}"><span class="tag">{cat}</span><h3>{t}</h3><p>{d}</p>'
-            f'<span class="meta">{pid} · {fmt}</span><span class="price" data-price="" hidden></span>'
-            f'<div class="btns tight"><a class="btn btn-outline btn-sm" href="product-{pid.lower()}.html">View details</a>'
-            f'<a class="btn btn-primary btn-sm" href="{esc(mailto_request(pid, t))}">{ic("mail")} Request this template</a></div></div>')
+def plan_href(pid): return f"product-{pid.lower()}.html"
+def price_line(price, dl): return f'<p><span class="price">₹{price} a month</span><br>{dl} downloads a month</p>' if SHOW_PRICES else ""
 
-ENQUIRY_HOW = "The store is enquiry-based for now. Choose a template, send a request, and we reply with details and the next step. Online ordering and secure digital downloads are planned for a later upgrade."
-STORE_HOW = "Choose a kit, pay securely through Razorpay and download your files straight away. Kits without a Buy button are available on request."
-store_secs = "".join(
-    f'<h2 class="cat-h" id="{slug(c)}">{c}</h2><div class="grid g3">' + "".join(product_card(p) for p in PRODUCTS if p[2] == c) + "</div>" for c in STORE_CATS)
-store = phero("HR Store", "Ready-to-use HR formats and management tools", "Editable HR resources designed for practical business use.") + f'''
+def plan_card(p):
+    pid, t, n, price, dl, short, _ = p
+    return (f'<div class="card prod" data-product-id="{pid}"><span class="tag">{n} resources</span><h3>{t}</h3><p>{short}</p>{price_line(price, dl)}'
+            f'<span class="price" data-price="" hidden></span>'
+            f'<div class="btns tight"><a class="btn btn-outline btn-sm" href="{plan_href(pid)}">View details</a>'
+            f'<a class="btn btn-primary btn-sm" href="{esc(mailto_request(pid, t))}">{ic("mail")} Enquire about this plan</a></div></div>')
+
+def included(items):
+    out = ""
+    for cat in dict.fromkeys(r[2] for r in items):
+        group = [r for r in items if r[2] == cat]
+        named = "".join(f"<li>{esc(r[1])}</li>" for r in group if r[1])
+        more = len(group) - sum(1 for r in group if r[1])
+        extra = f"<p>Plus {more} more resources. Ask us for the current list.</p>" if more else ""
+        label = "HR administration" if cat == "HR" else cat
+        out += f'<details><summary><b>{esc(label)}</b> ({len(group)})</summary><ul>{named}</ul>{extra}</details>'
+    return out
+
+ENQUIRY_HOW = "Plans are enquiry-based for now. Choose a plan, send a request, and we reply with pricing, delivery details and the next step. Each plan includes everything in the plan before it."
+STORE_HOW = "Choose a plan, pay securely through Razorpay and download your files. Plans without a Buy button are available on request."
+store = phero("HR Store", "HR resource plans for every stage", "Five plans, from core HR documents to the full catalogue of 289 resources.") + f'''
 <section class="sec"><div class="container"><div class="card hl" style="margin-bottom:26px"><h3>{ic("cart")}How the HR Store works</h3><p>{STORE_HOW if STORE_API else ENQUIRY_HOW}</p></div>
-<p class="cat-nav">{"".join(f'<a href="#{slug(c)}">{c}</a>' for c in STORE_CATS)}</p>{store_secs}</div></section>{cta_band("Need something custom?", "We can adapt any format to your policies and workflow.")}'''
-page("hr-store.html", "HR Templates &amp; Toolkits Store | HR Consultants in Thane",
-     "Editable HR templates, policy packs, payroll MIS formats and toolkits from Noventra, HR consultants in Thane. Request any template by enquiry.", "hr-store.html", store)
+<div class="grid g3">{"".join(plan_card(p) for p in PLANS)}</div></div></section>{cta_band("Need something custom?", "We can adapt any format to your policies and workflow.")}'''
+page("hr-store.html", "HR Resource Plans | HR Consultants in Thane",
+     "Five HR resource plans from Noventra, HR consultants in Thane: core HR documents up to 289 formats for manufacturing, corporate, textile and jewellery teams.", "hr-store.html", store)
 
-for pid, t, cat, d, fmt in PRODUCTS:
-    form = (form_open(f"req-{pid.lower()}", f"Template request: {html.unescape(t)} ({pid})", AUTO, f"HR Store: {pid}", "Thank you. Your request has been received.",
-                      "You will also receive a confirmation email. We will reply with details of this template shortly.")
-            + hidden(product_id=pid, product_title=html.unescape(t), product_category=html.unescape(cat))
+prev_n, prev_name = 0, ""
+for pid, t, n, price, dl, short, desc in PLANS:
+    items = CATALOGUE[:n]
+    counts = "".join(f'<li>{ic("check")}{label}: {sum(r[3] == k for r in items)}</li>' for k, label in TYPE_NOTES if any(r[3] == k for r in items))
+    builds = f"<p>Includes everything in {prev_name}, plus {n - prev_n} more resources.</p>" if prev_name else ""
+    form = (form_open(f"req-{pid.lower()}", f"Plan enquiry: {t} ({pid})", AUTO, f"HR Store: {pid}", "Thank you. Your request has been received.",
+                      "You will also receive a confirmation email. We will reply with details of this plan shortly.")
+            + hidden(product_id=pid, product_title=t)
             + '<label>Your name<input name="name" required autocomplete="name"></label><label>Company<input name="company" autocomplete="organization"></label>'
               '<div class="row2"><label>Email address<input type="email" name="email" required autocomplete="email"></label><label>Phone / WhatsApp<input type="tel" name="phone" autocomplete="tel" inputmode="tel"></label></div>'
-              '<label>Anything we should know?<textarea name="message" rows="3"></textarea></label>' + form_close("Request this template"))
-    pbody = (phero(f'<a href="hr-store.html">HR Store</a> / {t}', t, d) +
-        f'''<section class="sec" data-product-id="{pid}"><div class="container split" style="align-items:start"><div><span class="tag">{cat}</span>
-<h2 style="margin:12px 0">About this template</h2><p>{d}</p>
-<ul class="ticks" style="margin-top:14px"><li>{ic("check")}Product ID: <b>{pid}</b></li><li>{ic("check")}Format: {fmt}</li><li>{ic("check")}Category: {cat}</li><li>{ic("check")}{"Secure download after payment" if STORE_API else "Shared securely after your request"}, and adaptable to your policies</li></ul>
+              '<label>Anything we should know?<textarea name="message" rows="3"></textarea></label>' + form_close("Send enquiry"))
+    pbody = (phero(f'<a href="hr-store.html">HR Store</a> / {t}', t, short) +
+        f'''<section class="sec" data-product-id="{pid}"><div class="container split" style="align-items:start"><div><span class="tag">{n} resources</span>
+<h2 style="margin:12px 0">About this plan</h2><p>{desc}</p>{builds}{price_line(price, dl)}
+<h3 style="margin-top:18px">How resources are delivered</h3><ul class="ticks" style="margin-top:10px">{counts}</ul>
 <span class="price" data-price="" hidden></span>
-<div class="btns"><a class="btn btn-primary" href="{esc(mailto_request(pid, t))}">{ic("mail")} Request this template</a><a class="btn btn-outline" href="hr-store.html">Back to HR Store</a></div></div>{form}</div></section>''')
-    page(f"product-{pid.lower()}.html", f"{t} | HR Templates",
-         f"{html.unescape(d)} Request this editable HR template from Noventra, HR consultants in Thane.", "hr-store.html", pbody)
+<div class="btns"><a class="btn btn-primary" href="{esc(mailto_request(pid, t))}">{ic("mail")} Enquire about this plan</a><a class="btn btn-outline" href="hr-store.html">Compare plans</a></div></div>{form}</div></section>
+<section class="sec alt"><div class="container"><article class="prose narrow"><h2>What is included</h2><p>Open a category to see its resources.</p>{included(items)}</article></div></section>''')
+    page(plan_href(pid), f"{t} plan: {n} HR resources", f"{short} Enquire with Noventra, HR consultants in Thane.", "hr-store.html", pbody)
+    prev_n, prev_name = n, t
 
 # machine-readable catalogue for the future store (no file URLs, price hidden)
-catalog = {"version": 1, "currency": "INR", "price_visible": False, "products": [
-    {"id": pid, "slug": f"product-{pid.lower()}", "title": html.unescape(t), "category": html.unescape(cat), "description": html.unescape(d),
-     "format": fmt, "price": None, "status": "enquiry", "delivery": {"mode": "enquiry", "file_ref": None}} for pid, t, cat, d, fmt in PRODUCTS]}
+catalog = {"version": 2, "currency": "INR", "price_visible": SHOW_PRICES, "products": [
+    {"id": pid, "slug": f"product-{pid.lower()}", "title": t, "category": "Plan", "description": desc, "resource_count": n,
+     "price": price if SHOW_PRICES else None, "status": "enquiry", "delivery": {"mode": "enquiry", "file_ref": None}} for pid, t, n, price, dl, short, desc in PLANS]}
 os.makedirs("data", exist_ok=True)
 json.dump(catalog, open("data/products.json", "w", encoding="utf-8"), indent=2, ensure_ascii=False)
 
