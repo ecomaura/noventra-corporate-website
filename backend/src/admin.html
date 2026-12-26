@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Noventra Store Admin</title>
+<style>body{font:15px/1.5 system-ui,sans-serif;color:#141d38;background:#f5f7fb;max-width:52rem;margin:0 auto;padding:1.2rem}h1,h2,h3{color:#0f2a7a}section.p{background:#fff;border:1px solid #e2e7f1;border-radius:12px;padding:1rem;margin:.8rem 0}input,button{font:inherit;padding:.45rem .7rem;border:1px solid #c9d3ea;border-radius:8px}button{background:#0f2a7a;color:#fff;cursor:pointer}button.x{background:#fff;color:#b3261e}.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:.4rem 0}#msg{position:sticky;top:0;background:#fffaea;padding:.5rem;word-break:break-all}#msg:empty{display:none}</style>
+<h1>HR Store admin</h1><div id="msg" role="status"></div>
+<form id="login" class="row" hidden><input type="password" id="pw" placeholder="Admin password" autocomplete="current-password" required><button>Sign in</button></form>
+<main id="app" hidden><h2>Products</h2><div id="products"></div><h2>Orders</h2><div id="orders"></div></main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+const say = (t) => ($("msg").textContent = t);
+async function api(path, options = {}) {
+  const res = await fetch("/admin/api/" + path, options);
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401 && path !== "login") { $("login").hidden = false; $("app").hidden = true; }
+  if (!res.ok) { say(data.error || "Request failed"); throw new Error(data.error); }
+  return data;
+}
+const post = (path, body) => api(path, { method: "POST", body: JSON.stringify(body) });
+async function load() {
+  const d = await api("data");
+  $("login").hidden = true; $("app").hidden = false;
+  $("products").innerHTML = d.products.map((p) => `<section class="p" data-id="${p.id}"><h3>${p.id} · ${esc(p.title)}</h3>
+    <div class="row"><label>Price ₹ <input type="number" min="1" step="0.01" value="${p.price ? p.price / 100 : ""}"></label><label><input type="checkbox" ${p.on_sale ? "checked" : ""}> On sale</label><button data-act="save">Save</button></div>
+    ${d.files.filter((f) => f.product_id === p.id).map((f) => `<div class="row">${esc(f.name)} (${Math.ceil(f.size / 1024)} KB) <button class="x" data-act="del" data-file="${f.id}">Delete</button></div>`).join("") || "<p>No files yet. A product is not sold until it has a file and a price.</p>"}
+    <div class="row"><input type="file" multiple><button data-act="upload">Upload</button></div></section>`).join("");
+  $("orders").innerHTML = d.orders.map((o) => `<section class="p" data-order="${esc(o.id)}"><b>${esc(o.product_id)}</b> ₹${o.amount / 100} · ${o.status} · ${new Date(o.paid * 1000).toLocaleString("en-IN")}<br>${esc(o.name)}, ${esc(o.email)}, ${esc(o.phone)}<br><small>${esc(o.id)}</small>
+    ${o.status === "paid" ? '<div class="row"><button data-act="link">New download link</button><button class="x" data-act="revoke">Revoke access</button></div>' : ""}</section>`).join("") || "<p>No paid orders yet.</p>";
+}
+$("login").onsubmit = async (e) => { e.preventDefault(); await post("login", { password: $("pw").value }); $("pw").value = ""; say(""); load(); };
+$("app").onclick = async (e) => {
+  const act = e.target.dataset.act; if (!act) return;
+  const box = e.target.closest("section"), id = box.dataset.id, order = box.dataset.order;
+  if (act === "save") await post("product", { id, price: box.querySelector("[type=number]").value, on_sale: box.querySelector("[type=checkbox]").checked });
+  if (act === "upload") for (const file of box.querySelector("[type=file]").files) { say("Uploading " + file.name); await api(`file?product=${id}&name=${encodeURIComponent(file.name)}`, { method: "PUT", body: file }); }
+  if (act === "del") { if (!confirm("Delete this file? Past buyers will lose it too.")) return; await api("file?id=" + e.target.dataset.file, { method: "DELETE" }); }
+  if (act === "revoke") { if (!confirm("Stop this buyer's downloads?")) return; await post("order", { id: order, action: "revoke" }); }
+  if (act === "link") { const { url } = await post("order", { id: order, action: "link" }); say("Send this to the buyer: " + url); return; }
+  say("Done"); load();
+};
+load().catch(() => say(""));
+</script>

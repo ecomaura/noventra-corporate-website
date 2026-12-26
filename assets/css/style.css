@@ -296,3 +296,9 @@ a.tl{color:var(--navy);font-weight:700;text-decoration:underline;text-underline-
 @media (max-width:860px){.hero-vis{min-height:0;margin-inline:0;padding:6px 0 34px}.ticks.two{grid-template-columns:1fr}.promise{padding:26px}}
 @media (max-width:560px){.row2,.leaders{grid-template-columns:1fr}.wa-float{right:14px;bottom:14px;width:54px;height:54px}.copy{justify-content:center;text-align:center}}
 html,body{overflow-x:clip}.split>*,.grid>*,.who>*,.led-by>*{min-width:0}
+
+/* HR Store checkout */
+.price{font-size:1.25rem;font-weight:800;color:var(--navy-d)}
+dialog.buy{border:0;padding:0;border-radius:var(--r);width:min(420px,92vw);margin:auto}
+dialog.buy::backdrop{background:rgba(10,29,88,.6)}
+.form label.agree{display:block;font-weight:500}.form label.agree a{text-decoration:underline}

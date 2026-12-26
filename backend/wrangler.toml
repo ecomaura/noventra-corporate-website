@@ -1,0 +1,16 @@
+name = "noventra-store"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+SITE_ORIGIN = "https://noventracorporate.co.in"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "noventra-store"
+database_id = "REPLACE_WITH_ID_FROM_wrangler_d1_create"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "noventra-kits"
