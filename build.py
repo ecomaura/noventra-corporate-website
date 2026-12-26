@@ -8,7 +8,7 @@ import re, html, json, os, datetime
 from urllib.parse import quote
 
 # ======================= CONFIG =======================
-VERSION = "1.4.0"
+VERSION = "1.4.1"
 V = f"?v={VERSION}"
 SITE = "https://noventracorporate.co.in/"
 BUILD_DATE = "2026-12-09"
@@ -159,8 +159,8 @@ WHO_WE_WORK_WITH = "Growing businesses and workforce-intensive organisations acr
 TESTIMONIAL = ("Client testimonial and results summary to be added.", "Client name, designation, company")
 
 # --- HR Store plans (enquiry-based; ids are permanent) ---
-# Prices and monthly download limits for Plus and above await business approval. Set True to publish them.
-SHOW_PRICES = False
+# Set False to hide prices and monthly download limits.
+SHOW_PRICES = True
 # id, name, last resource number, monthly price (INR), monthly downloads, summary, description
 PLANS = [
  ("HRP-001", "HR Smart", 58, 149, 12, "Core HR documents, from recruitment and joining to payroll, policies and exit.",
@@ -620,7 +620,7 @@ def included(items):
         out += f'<details><summary><b>{esc(label)}</b> ({len(group)})</summary><ul>{named}</ul>{extra}</details>'
     return out
 
-ENQUIRY_HOW = "Plans are enquiry-based for now. Choose a plan, send a request, and we reply with pricing, delivery details and the next step. Each plan includes everything in the plan before it."
+ENQUIRY_HOW = "Plans are enquiry-based for now. Choose a plan, send a request, and we reply with delivery details and the next step. Each plan includes everything in the plan before it."
 STORE_HOW = "Choose a plan, pay securely through Razorpay and download your files. Plans without a Buy button are available on request."
 store = phero("HR Store", "HR resource plans for every stage", "Five plans, from core HR documents to the full catalogue of 289 resources.") + f'''
 <section class="sec"><div class="container"><div class="card hl" style="margin-bottom:26px"><h3>{ic("cart")}How the HR Store works</h3><p>{STORE_HOW if STORE_API else ENQUIRY_HOW}</p></div>
