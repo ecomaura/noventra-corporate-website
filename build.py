@@ -8,7 +8,7 @@ import re, html, json, os, datetime
 from urllib.parse import quote
 
 # ======================= CONFIG =======================
-VERSION = "1.4.1"
+VERSION = "1.4.2"
 V = f"?v={VERSION}"
 SITE = "https://noventracorporate.co.in/"
 BUILD_DATE = "2026-12-09"
@@ -22,7 +22,7 @@ ADDRESS_FULL = ""            # TODO: full office address, when supplied (shown o
 GA_ID = ""                   # TODO: GA4 Measurement ID, e.g. "G-XXXXXXXXXX" (no tracking is loaded while empty)
 GSC_TOKEN = ""               # TODO: Search Console "google-site-verification" meta content (optional if verified via DNS)
 FORM_ENDPOINT = "https://formsubmit.co/ajax/" + EMAIL   # swap for any form backend; see README
-STORE_API = ""              # URL of the store backend (see backend/README.md). Empty = enquiry-only store.
+STORE_API = "https://noventra-corporate-website.obserwebsolutions.workers.dev"              # URL of the store backend (see backend/README.md). Empty = enquiry-only store.
 CTA_TEXT = "Book a Free 20-Minute HR Discovery Call"
 CTA_HREF = "contact.html#discovery-call"
 P = {  # svg icon paths (24x24 stroke icons)
@@ -759,7 +759,7 @@ page("terms.html", "Terms &amp; Conditions", "Terms and conditions for using the
 if STORE_API:
     refund = phero("Refund Policy", "Refund &amp; Delivery Policy", "How HR Store purchases are delivered and refunded.") + f'''
 <section class="sec"><div class="container"><article class="prose narrow">
-<h2>Delivery</h2><p>Kits are digital. A download link appears as soon as payment is confirmed and stays valid for 7 days. No physical goods are shipped.</p>
+<h2>Delivery</h2><p>Plans are digital downloads. A download link appears as soon as payment is confirmed and stays valid for 7 days. No physical goods are shipped.</p>
 <h2>Refunds</h2><p>Because files are delivered instantly, sales are final except where you were charged twice, or the files are missing, damaged or materially different from the description and we cannot fix this.</p>
 <h2>How to ask</h2><p>Email <a href="mailto:{EMAIL}">{EMAIL}</a> with your order ID within 7 days of purchase. Approved refunds go back to the original payment method, usually within 5 to 7 working days.</p>
 </article></div></section>'''
